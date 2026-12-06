@@ -1,3 +1,13 @@
-alu_sim
-alu.vcd
+__pycache__/
+*.pyc
+.venv/
+.venv*/
+venv/
+.env
+*.vvp
 *.vcd
+cpu_sim
+cpu_test
+cpu_rtl_sim
+*_sim
+*.exe

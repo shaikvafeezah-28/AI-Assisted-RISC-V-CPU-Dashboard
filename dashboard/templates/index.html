@@ -1,0 +1,648 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Assisted RISC-V CPU Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #0b1120;
+            color: #e5e7eb;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            color: #60a5fa;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #94a3b8;
+            line-height: 1.6;
+        }
+
+        .panel {
+            background: #172033;
+            border: 1px solid #29364d;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 22px;
+        }
+
+        h2 {
+            color: #93c5fd;
+            font-size: 20px;
+            margin-bottom: 18px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .input-group {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #cbd5e1;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            background: #0b1120;
+            color: white;
+            border: 1px solid #475569;
+            border-radius: 7px;
+            font-size: 16px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 13px 25px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 15px;
+            margin-top: 18px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 15px;
+        }
+
+        .metric {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .metric p {
+            color: #94a3b8;
+            margin-bottom: 12px;
+        }
+
+        .metric h3 {
+            color: #38bdf8;
+            font-size: 27px;
+            overflow-wrap: anywhere;
+        }
+
+        .status {
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .pass {
+            color: #4ade80;
+        }
+
+        .fail {
+            color: #f87171;
+        }
+
+        .register-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(85px, 1fr));
+            gap: 10px;
+        }
+
+        .register {
+            background: #0f172a;
+            border: 1px solid #334155;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .register strong {
+            display: block;
+            color: #60a5fa;
+            margin-bottom: 7px;
+        }
+
+        .register span {
+            color: #e2e8f0;
+            overflow-wrap: anywhere;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #334155;
+            text-align: left;
+        }
+
+        th {
+            color: #60a5fa;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        pre {
+            background: #080e1b;
+            color: #a7f3d0;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            max-height: 400px;
+        }
+
+        .assistant-answer {
+            margin-top: 15px;
+            color: #a7f3d0;
+            white-space: pre-wrap;
+            line-height: 1.6;
+        }
+
+        .assistant-input {
+            margin-top: 12px;
+        }
+
+        .datapath {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 14px;
+            padding: 20px 5px;
+        }
+
+        .block {
+            background: #1e3a8a;
+            border: 2px solid #60a5fa;
+            padding: 20px 14px;
+            border-radius: 10px;
+            text-align: center;
+            min-width: 130px;
+            color: white;
+            font-weight: bold;
+        }
+
+        .block small {
+            display: inline-block;
+            color: #bfdbfe;
+            font-weight: normal;
+            margin-top: 7px;
+        }
+
+        .arrow {
+            color: #38bdf8;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .alu-active {
+            background: #065f46;
+            border: 2px solid #4ade80;
+            animation: aluPulse 1s infinite alternate;
+        }
+
+        @keyframes aluPulse {
+            from {
+                box-shadow: 0 0 5px #4ade80;
+            }
+            to {
+                box-shadow: 0 0 22px #4ade80;
+            }
+        }
+
+        .note {
+            color: #94a3b8;
+            text-align: center;
+            line-height: 1.6;
+            margin-top: 12px;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #123d32;
+            color: #4ade80;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        footer {
+            text-align: center;
+            color: #64748b;
+            padding: 20px;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .panel {
+                padding: 15px;
+            }
+
+            .input-row {
+                flex-direction: column;
+            }
+
+            .arrow {
+                font-size: 22px;
+            }
+
+            .block {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>AI-Assisted RISC-V CPU</h1>
+        <p>
+            RV32 Processor | SystemVerilog RTL | Icarus Verilog Simulation
+        </p>
+        <span class="tag">RTL Simulation Enabled</span>
+    </header>
+
+    <!-- Simulation Control -->
+
+    <section class="panel">
+        <h2>CPU Simulation Control</h2>
+
+        <form method="POST">
+
+            <div class="input-row">
+
+                <div class="input-group">
+                    <label for="x1">Input Register x1</label>
+                    <input type="number"
+                           id="x1"
+                           name="x1"
+                           min="-2048"
+                           max="2047"
+                           value="{{ x1 }}"
+                           required>
+                </div>
+
+                <div class="input-group">
+                    <label for="x2">Input Register x2</label>
+                    <input type="number"
+                           id="x2"
+                           name="x2"
+                           min="-2048"
+                           max="2047"
+                           value="{{ x2 }}"
+                           required>
+                </div>
+
+                <div class="input-group">
+                    <label for="operation">ALU Operation</label>
+                    <select id="operation" name="operation">
+                        {% for op in operations %}
+                            <option value="{{ op }}"
+                                {% if operation == op %}selected{% endif %}>
+                                {{ op }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+            </div>
+
+            <button type="submit">Compile and Run RTL Simulation</button>
+
+        </form>
+    </section>
+
+    {% if result %}
+
+    <!-- Status -->
+
+    <section class="panel">
+        <h2>RTL Simulation Status</h2>
+
+        <p class="status {% if result.status == 'PASS' %}pass{% else %}fail{% endif %}">
+            {{ result.status }}
+        </p>
+
+        {% if result.status == 'PASS' %}
+            <p class="note">
+                SystemVerilog CPU testbench completed successfully.
+            </p>
+        {% endif %}
+
+        {% if result.error %}
+            <p class="fail">{{ result.error }}</p>
+        {% endif %}
+    </section>
+
+    <!-- CPU Results -->
+
+    <section class="panel">
+        <h2>CPU Execution Results</h2>
+
+        <div class="cards">
+
+            <div class="metric">
+                <p>Register x1</p>
+                <h3>{{ result.x1 if result.x1 is not none else '--' }}</h3>
+            </div>
+
+            <div class="metric">
+                <p>Register x2</p>
+                <h3>{{ result.x2 if result.x2 is not none else '--' }}</h3>
+            </div>
+
+            <div class="metric">
+                <p>Operation</p>
+                <h3>{{ result.operation }}</h3>
+            </div>
+
+            <div class="metric">
+                <p>Register x3</p>
+                <h3>{{ result.x3 if result.x3 is not none else '--' }}</h3>
+            </div>
+
+            <div class="metric">
+                <p>Data Memory [0]</p>
+                <h3>{{ result.memory0 if result.memory0 is not none else '--' }}</h3>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Performance -->
+
+    <section class="panel">
+        <h2>RTL Simulation Performance</h2>
+
+        <div class="cards">
+
+            <div class="metric">
+                <p>Total Clock Cycles</p>
+                <h3>{{ result.total_cycles if result.total_cycles is not none else '--' }}</h3>
+            </div>
+
+            <div class="metric">
+                <p>Total Instructions</p>
+                <h3>{{ result.total_instructions if result.total_instructions is not none else '--' }}</h3>
+            </div>
+
+            <div class="metric">
+                <p>Cycles Per Instruction</p>
+                <h3>
+                    {% if result.cpi is not none %}
+                        {{ "%.2f"|format(result.cpi) }}
+                    {% else %}
+                        --
+                    {% endif %}
+                </h3>
+            </div>
+
+        </div>
+
+        <p class="note">
+            Metrics are taken from the SystemVerilog testbench.
+            CPI is specific to this simulation and its cycle-counting method.
+        </p>
+    </section>
+
+    <!-- Register File -->
+
+    <section class="panel">
+        <h2>CPU Register File</h2>
+
+        {% if result.registers %}
+
+            <div class="register-grid">
+                {% for register in result.registers %}
+                    <div class="register">
+                        <strong>{{ register.register }}</strong>
+                        <span>{{ register.value }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+
+        {% else %}
+            <p>Register data unavailable.</p>
+        {% endif %}
+    </section>
+
+    <!-- Instruction Trace -->
+
+    <section class="panel">
+        <h2>Instruction Execution Trace</h2>
+
+        {% if result.trace %}
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Step</th>
+                            <th>RTL Trace</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in result.trace %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ item }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        {% else %}
+            <p>No instruction trace available.</p>
+        {% endif %}
+    </section>
+
+    <!-- Datapath -->
+
+    <section class="panel">
+        <h2>RISC-V CPU Datapath</h2>
+
+        <div class="datapath">
+
+            <div class="block">
+                Program Counter
+                <br><small>PC</small>
+            </div>
+
+            <div class="arrow">→</div>
+
+            <div class="block">
+                Instruction Memory
+                <br><small>Instruction Fetch</small>
+            </div>
+
+            <div class="arrow">→</div>
+
+            <div class="block">
+                Control Unit
+                <br><small>Instruction Decode</small>
+            </div>
+
+            <div class="arrow">→</div>
+
+            <div class="block">
+                Register File
+                <br><small>Read x1 and x2</small>
+            </div>
+
+            <div class="arrow">→</div>
+
+            <div class="block alu-active">
+                ALU
+                <br><small>{{ result.operation }}</small>
+                <br><small>Result: {{ result.x3 }}</small>
+            </div>
+
+            <div class="arrow">→</div>
+
+            <div class="block">
+                Data Memory
+                <br><small>Memory [0]</small>
+            </div>
+
+        </div>
+
+        <p class="note">
+            Illustrative CPU datapath representation.
+            The highlighted ALU indicates the selected operation.
+        </p>
+    </section>
+
+    <!-- Raw Output -->
+
+    <section class="panel">
+        <h2>Raw Icarus Verilog Output</h2>
+        <pre>{{ result.raw_output }}</pre>
+    </section>
+
+    {% endif %}
+
+    <!-- AI Assistant -->
+
+    <section class="panel">
+        <h2>AI RISC-V Assistant</h2>
+
+        <p class="note">
+            Ask questions about RISC-V architecture, RTL modules,
+            ALU operations and CPU execution.
+        </p>
+
+        <div class="assistant-input">
+
+            <input type="text"
+                   id="question"
+                   placeholder="Example: Explain the function of the ALU">
+
+            <button type="button" onclick="askAssistant()">
+                Ask Assistant
+            </button>
+
+            <div id="answer" class="assistant-answer"></div>
+
+        </div>
+    </section>
+
+    <footer>
+        AI-Assisted RISC-V CPU Dashboard
+        <br>
+        Electronics and Communication Engineering Project
+    </footer>
+
+</div>
+
+<script>
+async function askAssistant() {
+
+    const question =
+        document.getElementById("question").value.trim();
+
+    const answerBox =
+        document.getElementById("answer");
+
+    if (!question) {
+        answerBox.textContent = "Please enter a question.";
+        return;
+    }
+
+    answerBox.textContent = "Generating answer...";
+
+    const formData = new FormData();
+    formData.append("question", question);
+
+    try {
+
+        const response = await fetch("/ask", {
+            method: "POST",
+            body: formData
+        });
+
+        const answer = await response.text();
+
+        if (!response.ok) {
+            throw new Error(answer);
+        }
+
+        answerBox.textContent = answer;
+
+    } catch (error) {
+
+        answerBox.textContent =
+            "Assistant error: " + error.message;
+
+    }
+}
+</script>
+
+</body>
+</html>
