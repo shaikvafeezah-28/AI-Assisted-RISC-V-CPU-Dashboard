@@ -242,4 +242,18 @@ Interested in VLSI Design, RTL Design, Digital Systems and Semiconductor Technol
 
 [AI-Assisted RISC-V CPU Dashboard](https://github.com/shaikvafeezah-28/AI-Assisted-RISC-V-CPU-Dashboard)
 
+## 📸 Project Screenshots
+
+### Main Dashboard
+![Main Dashboard](screenshots/01-main-dashboard.webp)
+
+### Results, Performance and Registers
+![Results and Registers](screenshots/02-results-performance-registers.webp)
+
+### Instruction Trace and Datapath
+![Instruction Trace](screenshots/03-instruction-trace-datapath.webp)
+
+### RTL Output and AI Assistant
+![RTL Output and AI Assistant](screenshots/04-rtl-output-ai-assistant.webp)
+
 
