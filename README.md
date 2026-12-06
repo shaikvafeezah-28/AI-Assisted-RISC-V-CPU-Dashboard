@@ -242,6 +242,4 @@ Interested in VLSI Design, RTL Design, Digital Systems and Semiconductor Technol
 
 [AI-Assisted RISC-V CPU Dashboard](https://github.com/shaikvafeezah-28/AI-Assisted-RISC-V-CPU-Dashboard)
 
----
 
-⭐ If you find this project interesting, feel free to explore the repository!
